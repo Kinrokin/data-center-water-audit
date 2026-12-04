@@ -101,7 +101,7 @@ def build_html(root):
         '<nav aria-label="Reading options">'+link('Read the essay','#essay')+link('See the calculation step by step',SOURCE_HTML+'#calculation')+link('Article PDF',ARTICLE_PDF)+link('Evidence and sources',SOURCE_HTML)+link('Evidence PDF',SOURCE_PDF)+'</nav>',
         f'<p class="intro">The 2023 U.S. reconstruction gives about <strong>{direct:.2f} billion US gallons</strong> consumed at facilities and <strong>{attributed:.2f} billion US gallons</strong> attributed to electricity generation. Together they give <strong>{total:.2f} billion US gallons</strong>.</p>',
         '<p>'+link('Electricity use, p. 52',PRIMARY+'#page=52')+' · '+link('Direct water, p. 55',PRIMARY+'#page=55')+' · '+link('Grid attribution, p. 57',PRIMARY+'#page=57')+'</p>',
-        '<p>Grid-level attribution describes an average. A town needs its permit or service agreement and seasonal utility capacity to assess its own proposal. '+link('Download the nine published rows (CSV)', 'data/derived_metrics.csv')+' · '+link('Read the December source note',SOURCE_HTML+'#edition-note')+'</p>',
+        '<p>Grid-level attribution describes an average. A town needs its permit or service agreement and seasonal utility capacity to assess its own proposal. '+link('Download the nine published rows (CSV)', 'data/derived_metrics.csv')+' · '+link('Check a facility observation',SOURCE_HTML+'#local-observations')+' · '+link('Read the December source note',SOURCE_HTML+'#edition-note')+'</p>',
         '<article id="essay">']
     cite=[]
     def citations(ids):
@@ -118,6 +118,20 @@ def build_html(root):
     evidence=['<h1>'+escape(notes[0])+'</h1>','<p class="by">'+escape(notes[1])+'</p>',
         '<nav aria-label="Evidence options">'+link('Read the essay','../index.html')+link('See the calculation','#calculation')+link('Download evidence PDF','Sources_and_Calculations.pdf')+link('Source readings and page links','../data/national_inputs.csv')+link('Metric table','../data/derived_metrics.csv')+'</nav>']
     evidence.append(working_calculation(inputs, totals))
+    evidence.append(
+        '<section><h2 id="local-observations">Can the utility serve a dry August day?</h2>'
+        '<p>An annual consumption total and a contract for peak daily delivery answer different questions. '
+        'Ask for the seasonal firm-capacity study, existing commitments and the conditions at the connection. '
+        'The fictional example leaves this capacity unknown.</p>'
+        '<p>Check a facility CSV from the repository root with '
+        '<code>python analysis/reproduce_calculations.py --observations path/to/observations.csv</code>. '
+        'The verifier reports the national calculation and the local observation check separately. '
+        'Read the cited meter report, contract or utility study to confirm each submitted value.</p>'
+        '<p>'+link('Fictional facility observations (CSV)', '../data/facility_observations.example.csv')+' · '
+        +link('Facility field dictionary (CSV)', '../data/facility_audit_schema.csv')+' · '
+        +link('Units, statuses and recording guidance', 'https://github.com/Kinrokin/data-center-water-audit/blob/main/data/LOCAL_OBSERVATIONS.md')
+        +'</p></section>'
+    )
     for block in notes[2:]:
         if block.startswith("December reader note"):
             evidence.append('<h2 id="edition-note">'+escape(block)+'</h2>')
