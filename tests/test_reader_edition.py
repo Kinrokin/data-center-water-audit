@@ -112,6 +112,36 @@ class EditionTests(unittest.TestCase):
                 if p.startswith("https://"):self.assertIn(p,links)
                 else:self.assertIn(normalized(p),all_text,msg="Absent published passage: "+p[:50])
 
+    def test_worked_calculation_reaches_exact_inputs_and_real_checker(self):
+        pages=publication.build_html(ROOT)
+        start=pages["index.html"]; evidence=pages[publication.SOURCE_HTML]
+        self.assertIn(publication.link("See the calculation step by step",publication.SOURCE_HTML+"#calculation"),start)
+        self.assertIn(publication.link("Download the nine published rows (CSV)","data/derived_metrics.csv"),start)
+        worked=evidence.split('<h2 id="calculation">',1)[1].split('</section>',1)[0]
+        for s in ("66 billion liters ÷ 3.785411784", "176 billion kWh", "4.52 liters per kWh",
+                  "795.52 billion liters", "(66 + 795.52) billion liters", "227.59 billion US gallons",
+                  "python analysis/reproduce_calculations.py", "../analysis/reproduce_calculations.py"):
+            self.assertIn(s,worked)
+        self.assertEqual([p for p in ("52","55","57") if calc.PRIMARY+"#page="+p in worked],["52","55","57"])
+        printed=normalized("".join(p.extract_text() for p in PdfReader(ROOT/publication.SOURCE_PDF).pages))
+        for phrase in ("(66 + 795.52) billion liters", "python analysis/reproduce_calculations.py"):
+            self.assertIn(normalized(phrase),printed)
+
+    def test_reader_tracks_a_changed_split_even_with_the_same_rounded_total(self):
+        # Offset a 0.01 L/kWh shift with 1.76 billion direct liters.
+        # The headline is identical. Both displayed components and the intermediate must change.
+        values=calc.source_inputs(ROOT)
+        values.update(direct=calc.D("67.76"), grid_intensity=calc.D("4.51"))
+        with patch.object(publication,"source_inputs",return_value=values):
+            pages=publication.build_html(ROOT)
+        first=pages["index.html"].split('<article id="essay">')[0]
+        worked=pages[publication.SOURCE_HTML].split('<h2 id="calculation">',1)[1].split('</section>',1)[0]
+        self.assertIn("17.90 billion US gallons",first)
+        self.assertIn("209.69 billion US gallons",first)
+        self.assertIn("227.59 billion US gallons",first)
+        self.assertIn("(67.76 + 793.76) billion liters",worked)
+        self.assertNotIn("795.52 billion liters",worked)
+
     def test_release_receipt(self):
         self.assertEqual((ROOT/"analysis/reproduction_output.txt").read_text(encoding="utf-8"),calc.verify(ROOT))
         self.assertEqual((ROOT/"RELEASE_SHA256.txt").read_text(encoding="utf-8"),publication.manifest(ROOT))
