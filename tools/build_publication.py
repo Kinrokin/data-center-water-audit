@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT / "analysis"))
-from reproduce_calculations import PRIMARY, verify
+from reproduce_calculations import L_PER_US_GAL, PRIMARY, calculate, source_inputs, verify
 
 ARTICLE = "article/ARTICLE_FOR_COPYING.txt"
 SOURCES = "evidence/SOURCES_AND_CALCULATIONS.txt"
@@ -38,7 +38,7 @@ h2{font-size:1.65rem;margin:2.2rem 0 .65rem}h3{font-size:1.24rem}p{margin:.65rem
 a:focus-visible{outline:.2rem solid #c6651f;outline-offset:3px}nav{display:flex;gap:.5rem 1.15rem;flex-wrap:wrap;padding:.6rem 0;border-block:1px solid #a9bdbd}
 .by{color:#4d6569}.intro{font-size:1.13rem}.source-links{font-size:.9rem}.skip{position:absolute;left:-200vw}.skip:focus{position:relative;left:.5rem}
 table{border-collapse:collapse;width:100%;margin:1rem 0}td,th{text-align:left;padding:.4rem;vertical-align:top;border-bottom:1px solid #c7d2d3}
-caption{text-align:left;font-weight:600}dt{font-weight:bold}dd{margin:0 0 .7rem}h2,h3,caption{break-after:avoid}tr{break-inside:avoid}
+code{overflow-wrap:anywhere}li>h3{margin-bottom:.25rem}caption{text-align:left;font-weight:600}dt{font-weight:bold}dd{margin:0 0 .7rem}h2,h3,caption{break-after:avoid}tr{break-inside:avoid}
 @page{size:Letter;margin:.65in .8in}@media print{:root{font:10.5pt/1.4 Arial,sans-serif}main{max-width:none;padding:0}h1{font-size:23pt}h2{font-size:16pt;margin:14pt 0 4pt}h3{font-size:12pt}nav,.skip{display:none}a{color:#164b53}.intro{font-size:11.5pt}p{orphans:3;widows:3}}
 """
 
@@ -56,15 +56,52 @@ def page(title,content):
             '</style></head><body><a class="skip" href="#reading">Skip to the reading</a><main id="reading">'+content+'</main></body></html>\n')
 
 
+def working_calculation(inputs, totals):
+    direct, attributed, total = totals
+    liters = inputs["electricity"] * inputs["grid_intensity"]
+    return (
+        '<section aria-labelledby="calculation"><h2 id="calculation">Reproduce the 2023 U.S. estimate</h2>'
+        '<p>Berkeley Lab’s December 2024 report supplies three inputs. The gallon conversion is exact. '
+        'The inputs are modeled or rounded, so the results are approximate.</p>'
+        '<ol><li><h3>Water consumed at facilities</h3>'
+        + f'<p>{inputs["direct"]} billion liters ÷ {L_PER_US_GAL} liters per US gallon ≈ '
+          f'<strong>{direct:.2f} billion US gallons</strong>. '
+        + link('Direct water, report p. 55', PRIMARY+'#page=55') + '</p></li>'
+        '<li><h3>Water attributed to electricity generation</h3>'
+        + f'<p>{inputs["electricity"]} TWh equals {inputs["electricity"]} billion kWh. '
+          f'Multiply by the report’s factor for electricity used by U.S. data centers, {inputs["grid_intensity"]} liters per kWh, '
+          f'to get {liters} billion liters. Divide by {L_PER_US_GAL} liters per US gallon '
+          f'to get approximately <strong>{attributed:.2f} billion US gallons</strong>. '
+        + link('Electricity, report p. 52', PRIMARY+'#page=52') + ' · '
+        + link('Grid factor, report p. 57', PRIMARY+'#page=57') + '</p></li>'
+        '<li><h3>Combine both components</h3>'
+        + f'<p>({inputs["direct"]} + {liters}) billion liters ÷ {L_PER_US_GAL} liters per US gallon '
+          f'≈ <strong>{total:.2f} billion US gallons</strong> for U.S. data centers in 2023. '
+          'Round after adding the components. The electricity share is a national attribution. '
+          'For a local permit, identify the facility’s water sources, seasonal demand and electricity supply.</p></li></ol>'
+        '<h3>Check the numbers yourself</h3><p>From the root of the '
+        + link('public repository', 'https://github.com/Kinrokin/data-center-water-audit')
+        + ', run <code>python analysis/reproduce_calculations.py</code> with Python 3. '
+          'The command reads the source inputs and compares all nine published rows against independently calculated amounts, units and scope.</p>'
+        + '<p>'+link('Source input CSV','../data/national_inputs.csv')+' · '
+        + link('Published results CSV','../data/derived_metrics.csv')+' · '
+        + link('Python checker','../analysis/reproduce_calculations.py')+' · '
+        + link('US gallon definition, source 23','#source-23')+'</p></section>'
+    )
+
+
 def build_html(root):
     rows = json.loads((root/"evidence/SOURCE_REGISTER.json").read_text(encoding="utf-8"))
     refs = {x["id"]:x for x in rows}
+    inputs = source_inputs(root)
+    totals = calculate(inputs)
+    direct, attributed, total = totals
     parts = sections((root/ARTICLE).read_text(encoding="utf-8"))
     article = [f'<h1>{escape(parts[0])}</h1><p class="by">{escape(parts[1])}</p>',
-        '<nav aria-label="Reading options">'+link('Read the essay','#essay')+link('Article PDF',ARTICLE_PDF)+link('Evidence and sources',SOURCE_HTML)+link('Evidence PDF',SOURCE_PDF)+'</nav>',
-        '<p class="intro">The 2023 U.S. reconstruction gives about <strong>17.44 billion US gallons</strong> consumed at facilities and <strong>210.15 billion US gallons</strong> attributed to electricity generation. Together they give <strong>227.59 billion US gallons</strong>.</p>',
+        '<nav aria-label="Reading options">'+link('Read the essay','#essay')+link('See the calculation step by step',SOURCE_HTML+'#calculation')+link('Article PDF',ARTICLE_PDF)+link('Evidence and sources',SOURCE_HTML)+link('Evidence PDF',SOURCE_PDF)+'</nav>',
+        f'<p class="intro">The 2023 U.S. reconstruction gives about <strong>{direct:.2f} billion US gallons</strong> consumed at facilities and <strong>{attributed:.2f} billion US gallons</strong> attributed to electricity generation. Together they give <strong>{total:.2f} billion US gallons</strong>.</p>',
         '<p>'+link('Electricity use, p. 52',PRIMARY+'#page=52')+' · '+link('Direct water, p. 55',PRIMARY+'#page=55')+' · '+link('Grid attribution, p. 57',PRIMARY+'#page=57')+'</p>',
-        '<p>Grid-level attribution describes an average. A town needs its permit or service agreement and seasonal utility capacity to assess its own proposal. '+link('Reproduce the nine CSV rows', 'data/derived_metrics.csv')+' · '+link('Read the December source note',SOURCE_HTML+'#edition-note')+'</p>',
+        '<p>Grid-level attribution describes an average. A town needs its permit or service agreement and seasonal utility capacity to assess its own proposal. '+link('Download the nine published rows (CSV)', 'data/derived_metrics.csv')+' · '+link('Read the December source note',SOURCE_HTML+'#edition-note')+'</p>',
         '<article id="essay">']
     cite=[]
     def citations(ids):
@@ -79,7 +116,8 @@ def build_html(root):
     article.append('</article>')
     notes=sections((root/SOURCES).read_text(encoding="utf-8"))
     evidence=['<h1>'+escape(notes[0])+'</h1>','<p class="by">'+escape(notes[1])+'</p>',
-        '<nav aria-label="Evidence options">'+link('Read the essay','../index.html')+link('Download evidence PDF','Sources_and_Calculations.pdf')+link('Source readings and page links','../data/national_inputs.csv')+link('Metric table','../data/derived_metrics.csv')+'</nav>']
+        '<nav aria-label="Evidence options">'+link('Read the essay','../index.html')+link('See the calculation','#calculation')+link('Download evidence PDF','Sources_and_Calculations.pdf')+link('Source readings and page links','../data/national_inputs.csv')+link('Metric table','../data/derived_metrics.csv')+'</nav>']
+    evidence.append(working_calculation(inputs, totals))
     for block in notes[2:]:
         if block.startswith("December reader note"):
             evidence.append('<h2 id="edition-note">'+escape(block)+'</h2>')
