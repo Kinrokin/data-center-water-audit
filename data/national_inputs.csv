@@ -1,0 +1,4 @@
+input,value,unit,geography,model_year,edition,printed_page,source_url
+electricity,176,TWh,United States,2023,LBNL December 2024,52,https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf#page=52
+direct,66,billion liters,United States,2023,LBNL December 2024,55,https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf#page=55
+grid_intensity,4.52,L/kWh,United States,2023,LBNL December 2024,57,https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf#page=57

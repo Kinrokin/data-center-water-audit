@@ -1,5 +1,9 @@
 # Changelog
 
+## December 4, 2026 · Reader and data edition
+
+The original article is preserved. The new reading site, tagged PDFs, source page links, independent unit check and CSV verification cover the 2023 national reconstruction. A dated source note identifies the newer electricity outlook and an observation-level local example keeps annual consumption, contractual daily delivery and unknown seasonal capacity distinct.
+
 ## 2026-09-26 — Public repository release
 
 - Published the reading edition and evidence companion.

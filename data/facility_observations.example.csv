@@ -1,0 +1,4 @@
+facility_id,observation_id,metric,value,unit,period_start,period_end,status,boundary,source_id,source_date,source_locator,method
+Fictional Mill,O1,measured_consumption_gal,840000,US gal,2025-01-01,2025-12-31,measured,site cooling system,EX-M,2026-01-15,Illustrative meter balance p. 2,Annual inlet minus measured returns
+Fictional Mill,O2,peak_day_water_delivery_gal,9000,US gal/day,2026-01-01,2026-12-31,contract limit,utility delivery connection,EX-C,2025-12-01,Illustrative service agreement clause 4,Maximum contractual daily delivery
+Fictional Mill,O3,firm_or_dependable_capacity,,US gal/day,2026-07-01,2026-09-30,unknown,utility supply in a dry summer,,,,Seasonal capacity study needed

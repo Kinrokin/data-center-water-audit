@@ -4,7 +4,7 @@
     "title": "2024 United States Data Center Energy Usage Report",
     "author_date": "Lawrence Berkeley National Laboratory / U.S. Department of Energy. December 2024; modeled 2023 operations.",
     "url": "https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf",
-    "scope": "Water and Emission Impacts, printed pages 55–58. Historical model: 176 TWh, 66 billion liters direct consumption, 4.52 L/kWh electricity-source intensity. Not a national meter census or AI-only inventory. Exact 2028 figure endpoints are not used."
+    "scope": "2023 U.S. operations. Printed p. 52 gives 176 TWh, p. 55 gives about 66 billion liters used on site, and p. 57 gives the 4.52 L/kWh grid factor. Pages 57–58 discuss the attribution boundary and site-specific power arrangements."
   },
   {
     "id": 2,
@@ -145,5 +145,19 @@
     "author_date": "Federal Energy Regulatory Commission. June 18, 2026.",
     "url": "https://ferc.gov/news-events/news/fact-sheet-ferc-takes-action-supercharge-americas-grid-efficiency-reliability-and",
     "scope": "Official explanation of region-specific show-cause proceedings, flexible-load service and preserved state retail/siting roles. It does not enact the article’s illustrative 50/150-MW water-performance gate. Consulted September 25, 2026."
+  },
+  {
+    "id": 22,
+    "title": "United States Data Center Energy Usage Report: 2025 Update",
+    "author_date": "Lawrence Berkeley National Laboratory. Published June 2026.",
+    "url": "https://bies.lbl.gov/publications/united-states-data-center-energy-2025",
+    "scope": "Updates electricity estimates and scenarios through 2030. This follow-up does not supply the water inputs used in the 2023 reconstruction."
+  },
+  {
+    "id": 23,
+    "title": "NIST Handbook 44, Appendix C, General Tables of Units of Measurement",
+    "author_date": "National Institute of Standards and Technology, 2026 edition.",
+    "url": "https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf#page=25",
+    "scope": "US liquid gallon equals 231 cubic inches exactly. With the international inch at 0.0254 m exactly and 1,000 L/m³, the conversion is 3.785411784 L per US gallon."
   }
 ]
