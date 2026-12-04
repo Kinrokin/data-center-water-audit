@@ -1,4 +1,4 @@
-10 arithmetic checks passed
-Direct / indirect / total, billion US gal: 17.435355456 / 210.154151092 / 227.589506548
-Daily million US gal: 623.532894651; irrigation benchmark percent: 0.823711187
-The assumptions remain assumptions. These checks establish arithmetic only.
+3 primary readings matched their printed pages. US gallon definition independently verified.
+9 published CSV rows matched in value, units and scope. 7 separate illustrative checks passed.
+Direct / electricity-attributed / total, billion US gallons: 17.435355456 / 210.154151092 / 227.589506548
+Annualized million US gallons/day: 623.532894651. Comparison with the 2010–20 CONUS irrigation consumptive-use benchmark: 0.823711187%.

@@ -1,6 +1,14 @@
 Sources and calculation notes
 
-For “About That 228 Billion Gallons” | September 25, 2026 | Reading edition 1.1
+For “About That 228 Billion Gallons” | September 25, 2026 | Reading edition 1.1 with a dated December source note
+
+December reader note · December 4, 2026
+
+The model describes U.S. data centers in 2023. The 2024 Berkeley Lab report prints 176 TWh of electricity on page 52, about 66 billion liters of direct consumption on page 55, and 4.52 liters consumed per kWh of electricity on page 57. Its electricity attribution uses grid mix at data-center locations. The model excludes site-specific power purchase agreements and behind-the-meter generation. The arithmetic produces about 17.44 billion US gallons on site and 210.15 billion US gallons attributed to electricity, totaling 227.59 billion US gallons. The digits after rounding show the calculation; the source quantities remain estimates.
+
+Berkeley Lab published its 2025 electricity update in June 2026. It revises electricity scenarios through 2030. Applying the older water intensity to those scenarios would require a new assumption about where and how that electricity is generated.
+
+For local review, request the facility permit or service agreement and the utility’s seasonal firm-capacity study. An annual meter balance, a peak-day delivery limit and dependable dry-season supply each answer different questions.
 
 Reading this companion
 
@@ -213,3 +221,19 @@ Federal Energy Regulatory Commission. June 18, 2026.
 Official explanation of region-specific show-cause proceedings, flexible-load service and preserved state retail/siting roles. It does not enact the article’s illustrative 50/150-MW water-performance gate. Consulted September 25, 2026.
 
 https://ferc.gov/news-events/news/fact-sheet-ferc-takes-action-supercharge-americas-grid-efficiency-reliability-and
+
+22. United States Data Center Energy Usage Report: 2025 Update
+
+Lawrence Berkeley National Laboratory. Published June 2026.
+
+Updates electricity estimates and scenarios through 2030. This follow-up does not supply the water inputs used in the 2023 reconstruction.
+
+https://bies.lbl.gov/publications/united-states-data-center-energy-2025
+
+23. NIST Handbook 44, Appendix C, General Tables of Units of Measurement
+
+National Institute of Standards and Technology, 2026 edition.
+
+US liquid gallon equals 231 cubic inches exactly. With the international inch at 0.0254 m exactly and 1,000 L/m³, the conversion is 3.785411784 L per US gallon.
+
+https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf#page=25

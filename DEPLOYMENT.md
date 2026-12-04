@@ -1,24 +1,14 @@
-# Deployment
+# Publishing and checking this edition
 
-The repository is prepared for GitHub Pages.
+The static reading site serves the root of this public repository. The article and evidence contain their complete text and links in HTML. Each PDF also has headings, tagged text and links to primary references. README and PDF links work independently of the Pages site.
 
-## Canonical repository
+Run `python tools/build_publication.py --check` before packaging. It is a read-only check of the committed edition. To verify structural tags, section text, links, unit substitutions, changed published numbers and the local measurement example:
 
-Create a public repository named `data-center-water-audit` under the GitHub account `Kinrokin` and initialize it with a README so the default `main` branch exists.
+```sh
+python -m pip install python-docx==1.2.0 pypdf==6.2.0
+python -m unittest discover -s tests -v
+```
 
-Once the repository exists, the prepared tree can be pushed as-is. The root `index.html` is the public reading edition.
+To rebuild after an intentional editorial change, install Playwright, run `python -m playwright install chromium`, then run `python tools/build_publication.py`. A local Chromium installation can be selected with `--chromium /path/to/chromium`. The builder reads the original article and evidence notes, writes the two HTML editions, the article's DOCX, both PDFs, the calculation receipt and their release inventory. Record all changes in one revision and rerun the checks. Browser-generated PDF bytes can differ across Chromium versions and timestamps; the committed inventory identifies the delivered edition.
 
-## GitHub Pages
-
-After the files are on `main`, open **Settings → Pages** and publish from the `main` branch, root (`/`). The expected public URL is:
-
-`https://kinrokin.github.io/data-center-water-audit/`
-
-## Distribution order
-
-1. Verify the live reading page and evidence links.
-2. Send the newsroom pitches in `distribution/` with the public URL substituted.
-3. Publish the Facebook post in `distribution/FACEBOOK_POST.txt` with the same URL.
-4. Use `portfolio/RESUME_BLURB.md` on a resume/project page.
-
-Do not describe the project as proving misconduct, proving every data center harmful, or proving net environmental benefit. The repository is an audit and decision framework.
+Every pull request and push to main runs the verification workflow, including changes to data-only files. Branch-based Pages publishing serves the merged root. Original package manifests describe their historical editions.
