@@ -1,5 +1,9 @@
 # Changelog
 
+## December 4, 2026 — Validate facility observations
+
+Annual volumes, daily flows, electric demand, energy, utility capacity and financial observations now carry explicit quantitative rules. The verifier rejects incompatible units and negative physical quantities, preserves sourced zeroes and unknowns, and reports the national and local outcomes separately. The evidence page includes the local CSV command and a seasonal-capacity example.
+
 ## December 4, 2026 — Show the arithmetic
 
 The article now links directly to a worked calculation in the evidence companion. The reader edition uses the reviewed source inputs and calculator for both totals and intermediate values. The downloadable nine-row results table has a separate label. The original signed essay remains in its September wording.

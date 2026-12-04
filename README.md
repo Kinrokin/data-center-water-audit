@@ -19,6 +19,8 @@ The verifier checks every published metric against its source and units, indepen
 
 ## Use the estimate in a town
 
+Run `python analysis/reproduce_calculations.py --observations path/to/observations.csv` to check your facility records. The checker reports the national calculation and local observations separately.
+
 Request the utility’s seasonal firm-capacity study and existing commitments, the proposed facility’s permit or service agreement, and evidence about peak and backup demand. The [fictional local example](data/LOCAL_OBSERVATIONS.md) shows how an annual meter balance and a peak-day contract can belong to the same site yet answer different questions. [Records request templates](records-requests/) · [Decision framework](methods/DECISION_FRAMEWORK.md)
 
 ## Publication history

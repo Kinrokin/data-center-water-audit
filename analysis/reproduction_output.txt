@@ -1,4 +1,6 @@
+National reconstruction and illustrations: PASS
 3 primary readings matched their printed pages. US gallon definition independently verified.
 9 published CSV rows matched in value, units and scope. 7 separate illustrative checks passed.
 Direct / electricity-attributed / total, billion US gallons: 17.435355456 / 210.154151092 / 227.589506548
 Annualized million US gallons/day: 623.532894651. Comparison with the 2010–20 CONUS irrigation consumptive-use benchmark: 0.823711187%.
+Facility observation validation: PASS — 3 rows in facility_observations.example.csv conform to the quantitative schema.

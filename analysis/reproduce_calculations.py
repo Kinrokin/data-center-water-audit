@@ -1,6 +1,7 @@
 """Check the issued historical source readings, unit conversion and public CSV."""
+import argparse
 import csv
-from decimal import Decimal as D, ROUND_HALF_UP
+from decimal import Decimal as D, InvalidOperation, ROUND_HALF_UP
 from datetime import date
 from pathlib import Path
 import sys
@@ -16,6 +17,19 @@ SOURCE_PAGES = {
 }
 US_2023 = "United States 2023"
 
+VOLUME = {"US gal", "US gallons", "gallons", "L", "m3", "m³"}
+FLOW = {unit + "/day" for unit in VOLUME} | {"US gal/min", "L/s", "m3/s", "m³/s"}
+POWER = {"kW", "MW", "GW"}
+UNITS = {
+    "water volume": VOLUME,
+    "water flow": FLOW,
+    "power": POWER,
+    "energy": {"kWh", "MWh", "GWh", "TWh"},
+    "utility capacity": POWER | FLOW,
+    "currency": {"USD"},
+}
+QUANTIFIED_STATUS = {"measured", "contract limit", "estimated", "forecast", "illustration"}
+
 
 def require(condition, message):
     if not condition:
@@ -25,7 +39,11 @@ def require(condition, message):
 def keyed_csv(path, key):
     with path.open(encoding="utf-8-sig", newline="") as handle:
         result = {}
-        for row in csv.DictReader(handle):
+        reader = csv.DictReader(handle)
+        headers = reader.fieldnames or []
+        require(key in headers and len(headers) == len(set(headers)), f"{path.name}: missing key or repeated column name")
+        for row in reader:
+            require(None not in row and all(value is not None for value in row.values()), f"{path.name}: inconsistent column count")
             name = row[key]
             require(name and name not in result, f"{path.name}: repeated or absent {key} {name!r}")
             result[name] = row
@@ -54,27 +72,48 @@ def calculate(inputs):
     return direct, indirect, total
 
 
-
 def verify_observations(root, file):
-    allowed_metrics = keyed_csv(root / "data/facility_audit_schema.csv", "field")
+    fields = keyed_csv(root / "data/facility_audit_schema.csv", "field")
     observations = keyed_csv(file, "observation_id")
-    required = ("facility_id", "metric", "unit", "period_start", "period_end", "status", "boundary", "method")
+    required = {"facility_id", "metric", "value", "unit", "period_start", "period_end",
+                "status", "boundary", "source_id", "source_date", "source_locator", "method"}
     require(bool(observations), "No facility observations supplied")
     for key, row in observations.items():
-        require(all(row.get(field, "").strip() for field in required), f"{key}: incomplete observation")
-        require(row["metric"] in allowed_metrics, f"{key}: unknown metric")
-        require(date.fromisoformat(row["period_start"]) <= date.fromisoformat(row["period_end"]), f"{key}: reversed observation period")
-        if row["status"] == "unknown":
+        require(required <= row.keys(), f"{key}: missing observation column(s): {sorted(required - row.keys())}")
+        require(all(row[name].strip() for name in ("facility_id", "metric", "boundary", "method")),
+                f"{key}: incomplete observation")
+        metric, unit, status = row["metric"], row["unit"], row["status"]
+        require(metric in fields, f"{key}: unknown metric {metric!r}")
+        quantity = fields[metric]["observation_quantity"]
+        require(quantity in UNITS, f"{key}: {metric} has no quantitative observation definition")
+        require(unit in UNITS[quantity],
+                f"{key}: {metric} requires {quantity} units ({', '.join(sorted(UNITS[quantity]))}), received {unit!r}")
+        try:
+            start, end = date.fromisoformat(row["period_start"]), date.fromisoformat(row["period_end"])
+            if row["source_date"]:
+                date.fromisoformat(row["source_date"])
+        except ValueError as exc:
+            raise ValueError(f"{key}: invalid observation or source date: {exc}") from exc
+        require(start <= end, f"{key}: reversed observation period")
+        if status == "unknown":
             require(row["value"] == "", f"{key}: unknown observation carries a value")
-        else:
-            require(row["status"] in {"measured", "contract limit", "estimated", "forecast", "illustration"}, f"{key}: unsupported status")
-            require(all(row.get(f, "").strip() for f in ("source_id","source_date","source_locator")), f"{key}: missing measurement source")
-            date.fromisoformat(row["source_date"])
-            require(bool(row["value"].strip()) and D(row["value"]).is_finite(), f"{key}: value must be finite")
+            continue
+        require(status in QUANTIFIED_STATUS, f"{key}: unsupported status {status!r}")
+        if metric.startswith("measured_"):
+            require(status in {"measured", "illustration"},
+                    f"{key}: {status} does not establish a measured observation")
+        require(all(row[f].strip() for f in ("source_id", "source_date", "source_locator")),
+                f"{key}: missing measurement source")
+        try:
+            amount = D(row["value"])
+        except InvalidOperation as exc:
+            raise ValueError(f"{key}: {metric} requires a numeric value") from exc
+        require(amount.is_finite() and amount >= 0,
+                f"{key}: {metric} requires a finite, nonnegative value")
     return len(observations)
 
 
-def verify(root=ROOT):
+def national_report(root):
     inp = source_inputs(root)
     direct, indirect, total = calculate(inp)
     values = {
@@ -101,7 +140,6 @@ def verify(root=ROOT):
         D(".8")+D(".2")/2+D(".12") == D("1.02"), D(".5")*3 == D("1.5"), 50+150 == 200,
     ]
     require(all(illustrations), "An illustrative calculation differs")
-    verify_observations(root, root / "data/facility_observations.example.csv")
     daily = total * 1000 / 365
     return (f"3 primary readings matched their printed pages. US gallon definition independently verified.\n"
             f"{len(rows)} published CSV rows matched in value, units and scope. 7 separate illustrative checks passed.\n"
@@ -109,8 +147,31 @@ def verify(root=ROOT):
             f"Annualized million US gallons/day: {daily:.9f}. Comparison with the 2010–20 CONUS irrigation consumptive-use benchmark: {100*daily/D(75698):.9f}%.\n")
 
 
-if __name__ == "__main__":
+def verify(root=ROOT, observations_file=None):
+    local_file = observations_file if observations_file is not None else root / "data/facility_observations.example.csv"
+    failed = False
     try:
-        sys.stdout.write(verify())
+        national = "National reconstruction and illustrations: PASS\n" + national_report(root)
+    except (ValueError, KeyError, InvalidOperation, OSError) as exc:
+        national = f"National reconstruction and illustrations: FAILED — {exc}\n"
+        failed = True
+    try:
+        count = verify_observations(root, local_file)
+        local = f"Facility observation validation: PASS — {count} rows in {local_file.name} conform to the quantitative schema.\n"
+    except (ValueError, KeyError, OSError) as exc:
+        local = f"Facility observation validation: FAILED — {exc}\n"
+        failed = True
+    report = national + local
+    if failed:
+        raise ValueError(report.rstrip())
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--observations", type=Path, help="Local observation CSV. Defaults to the fictional example.")
+    args = parser.parse_args()
+    try:
+        sys.stdout.write(verify(observations_file=args.observations))
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
